@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAKNA — Rantai Makna</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="stage" data-screen="title">
+  <header class="topbar">
+    <div class="brand">MAKNA <span>· Rantai Makna</span></div>
+    <div class="hud" id="hud">
+      <div class="hud-item">SKOR <b id="hud-score">0</b></div>
+      <div class="hud-item">TERBAIK <b id="hud-best">0</b></div>
+      <div class="hud-item">LEVEL <b id="hud-level">1</b></div>
+      <div class="hud-item">STREAK <b id="hud-streak">0</b></div>
+      <div class="timer"><div id="timer-fill"></div><span id="timer-text">75 dtk</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ TITLE / HOW TO PLAY ============ -->
+    <section id="screen-title" class="screen">
+      <h1 class="title">MAKNA</h1>
+      <p class="subtitle">RANTAI MAKNA · the meaning chain</p>
+      <p class="tagline">Sambung kata dengan <b>makna</b>, bukan huruf. Link words by <b>meaning</b>, not spelling.</p>
+      <ol class="rules">
+        <li><b>Sebuah kata muncul</b> — mis. <span class="demo-word">LAUT</span> <i>(sea)</i>. Sambung dengan kata yang berhubungan <b>makna</b>: <b>sinonim</b>, <b>lawan kata</b>, atau <b>sekeluarga</b>.</li>
+        <li><b>Ikuti KONTRAK:</b> tiap 6 tautan kontrak berganti — BEBAS → SEJENIS → SINONIM → LAWAN KATA. Tautan yang cocok dengan kontrak digandakan <b>×2</b>. Lawan kata bayar paling mahal (+15).</li>
+        <li><b>Waktu 75 detik.</b> Kata benar +4 dtk · kata salah −3 dtk · kata baru −2 dtk. Rantai putus saat waktu habis.</li>
+      </ol>
+      <div class="example">
+        <span class="ex-label">Contoh rantai · example chain</span>
+        <div class="example-chain">
+          <span class="trail-word">LAUT</span><span class="trail-arrow">→</span>
+          <span class="trail-word">SAMUDRA</span><span class="ex-note">sinonim +18</span><span class="trail-arrow">→</span>
+          <span class="trail-word">OMBAK</span><span class="ex-note">sejenis +12</span><span class="trail-arrow">→</span>
+          <span class="trail-word">PANTAI</span><span class="ex-note">sejenis +14</span>
+        </div>
+      </div>
+      <button id="btn-start" class="big-btn" type="button">▶&nbsp; MULAI MAIN</button>
+      <p class="meta">Ketik + Enter untuk menyambung · klik saran · ↻ untuk kata baru<br>
+      158 kata Indonesia · 13 keluarga makna · tanpa internet · skor terbaik: <b id="title-best">0</b></p>
+    </section>
+
+    <!-- ============ PLAY ============ -->
+    <section id="screen-play" class="screen" hidden>
+      <div class="contract">
+        <div class="contract-left">
+          <span class="contract-kicker">KONTRAK · contract</span>
+          <span class="contract-label" id="contract-label">BEBAS</span>
+          <span class="contract-en" id="contract-en">any link</span>
+        </div>
+        <div class="contract-progress" id="contract-progress"></div>
+      </div>
+
+      <div class="trail" id="chain-trail"></div>
+
+      <div class="current">
+        <div class="current-kicker">Kata sekarang · current word</div>
+        <div class="current-word" id="current-word">LAUT</div>
+        <div class="current-gloss" id="current-gloss">sea</div>
+        <div class="current-family" id="current-family">Keluarga: Laut</div>
+      </div>
+
+      <div class="input-row">
+        <input id="guess-input" type="text" placeholder="Ketik kata sambungan…  (type the next word)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20">
+        <button id="btn-submit" class="btn" type="button">SAMBUNG ↵</button>
+        <button id="btn-swap" class="btn btn-ghost" type="button" title="Ganti kata sekarang (−2 dtk)">↻ Kata baru</button>
+      </div>
+
+      <div class="chips-label">Saran — klik untuk main · suggestions, click to play</div>
+      <div class="chips" id="chips"></div>
+
+      <p class="feedback" id="feedback"></p>
+    </section>
+
+    <!-- ============ GAME OVER ============ -->
+    <section id="screen-over" class="screen" hidden>
+      <h2 class="over-title">WAKTU HABIS</h2>
+      <p class="over-reason" id="over-reason"></p>
+      <div class="final-score"><span id="final-score">0</span><span class="final-label">skor akhir · final score</span></div>
+      <div class="final-stats">
+        <div class="stat"><b id="final-links">0</b><span>tautan · links</span></div>
+        <div class="stat"><b id="final-streak">0</b><span>streak terbaik</span></div>
+        <div class="stat"><b id="final-best">0</b><span>skor terbaik · best</span></div>
+      </div>
+      <div class="over-chain-label">Rantaimu · your chain</div>
+      <div class="trail over-chain" id="over-chain"></div>
+      <div class="over-buttons">
+        <button id="btn-again" class="big-btn" type="button">↻&nbsp; MAIN LAGI</button>
+        <button id="btn-menu" class="btn btn-ghost" type="button">MENU</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">MAKNA — rantai kata bermakna · 158 kata Indonesia · main offline, skor tersimpan di browser ini</footer>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
