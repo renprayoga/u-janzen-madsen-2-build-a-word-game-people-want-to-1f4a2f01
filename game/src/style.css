@@ -1,0 +1,139 @@
+/* MAKNA — Rantai Makna. Dark teal + amber: the current word glows amber,
+   good feedback is teal, bad feedback is coral. System fonts only, no
+   network. The stage is a fixed 1280x720 logical area that fills the
+   window up to that size. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1210; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #f4efe2;
+  display: flex; align-items: center; justify-content: center;
+}
+#stage {
+  width: 1280px; height: 720px; max-width: 100vw; max-height: 100vh;
+  background: #0e1a18;
+  display: flex; flex-direction: column;
+  padding: 18px 34px 12px;
+  position: relative;
+}
+#stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(900px 340px at 50% -80px, rgba(79, 209, 165, .14), transparent 70%);
+}
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- top bar ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; z-index: 1; }
+.brand { font-size: 22px; font-weight: 800; letter-spacing: .14em; color: #f2b544; }
+.brand span { font-size: 13px; font-weight: 600; letter-spacing: .08em; color: #9db8ac; }
+.hud { display: flex; align-items: center; gap: 18px; }
+#stage[data-screen="title"] .hud { visibility: hidden; }
+.hud-item { font-size: 12px; letter-spacing: .1em; color: #9db8ac; }
+.hud-item b { display: block; font-size: 22px; line-height: 1; color: #f4efe2; text-align: right; }
+.timer { position: relative; width: 150px; height: 26px; background: #17302b; border: 1px solid #2a4a42; border-radius: 13px; overflow: hidden; }
+#timer-fill { height: 100%; width: 100%; background: #4fd1a5; transition: width .2s linear; }
+#timer-fill.timer-low { background: #ff7a6b; }
+#timer-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #f4efe2; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; z-index: 1; }
+.screen { display: flex; flex-direction: column; align-items: center; }
+.screen[hidden] { display: none; }
+
+/* ---------- title ---------- */
+.title { font-size: 92px; line-height: .9; margin: 6px 0 0; letter-spacing: .22em; color: #f2b544; text-shadow: 0 4px 0 #7a5a12, 0 10px 30px rgba(0,0,0,.5); }
+.subtitle { margin: 8px 0 2px; font-size: 17px; letter-spacing: .28em; color: #4fd1a5; font-weight: 700; }
+.tagline { margin: 6px 0 14px; font-size: 17px; color: #d8e4dc; }
+.tagline b { color: #f2b544; }
+.rules { margin: 0 0 14px; padding: 0; list-style: none; width: 1000px; max-width: 96%; display: flex; flex-direction: column; gap: 7px; }
+.rules li {
+  background: #17302b; border: 1px solid #2a4a42; border-left: 4px solid #4fd1a5;
+  border-radius: 8px; padding: 9px 14px; font-size: 15.5px; line-height: 1.45; color: #e6efe9;
+}
+.rules li b { color: #f2b544; }
+.rules li i { color: #9db8ac; }
+.demo-word { color: #f2b544; font-weight: 800; }
+.example { margin-bottom: 16px; text-align: center; }
+.ex-label { font-size: 12px; letter-spacing: .14em; color: #9db8ac; text-transform: uppercase; }
+.example-chain { margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }
+.ex-note { font-size: 12.5px; color: #4fd1a5; font-weight: 700; }
+.meta { margin: 12px 0 0; font-size: 13.5px; line-height: 1.6; color: #9db8ac; text-align: center; }
+.meta b { color: #f4efe2; }
+
+/* ---------- buttons ---------- */
+.big-btn, .btn {
+  font: inherit; cursor: pointer; border: none; border-radius: 10px;
+  background: #f2b544; color: #231a04; font-weight: 800;
+}
+.big-btn { font-size: 21px; letter-spacing: .08em; padding: 13px 42px; box-shadow: 0 4px 0 #7a5a12; }
+.big-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7a5a12; }
+.btn { font-size: 15px; padding: 11px 20px; }
+.btn-ghost { background: transparent; color: #9db8ac; border: 1px solid #3a6b5c; box-shadow: none; }
+.btn-ghost:hover { color: #f4efe2; border-color: #4fd1a5; }
+
+/* ---------- play ---------- */
+.contract {
+  width: 1000px; max-width: 96%; display: flex; align-items: center; justify-content: space-between;
+  background: #17302b; border: 1px solid #2a4a42; border-radius: 10px; padding: 10px 18px; margin-bottom: 12px;
+}
+.contract-left { display: flex; align-items: baseline; gap: 12px; }
+.contract-kicker { font-size: 12px; letter-spacing: .14em; color: #9db8ac; }
+.contract-label { font-size: 24px; font-weight: 800; letter-spacing: .1em; color: #f2b544; }
+.contract-en { font-size: 14px; color: #9db8ac; font-style: italic; }
+.contract-progress { font-size: 13.5px; color: #d8e4dc; }
+.trail { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center; min-height: 34px; margin-bottom: 10px; }
+.trail-word {
+  background: #1e3d36; border: 1px solid #3a6b5c; border-radius: 7px;
+  padding: 4px 11px; font-size: 15px; font-weight: 700; letter-spacing: .06em;
+}
+.trail-word.trail-current { background: #f2b544; border-color: #f2b544; color: #231a04; }
+.trail-arrow { color: #6d8a7e; font-weight: 800; }
+.trail-more { font-size: 12.5px; color: #9db8ac; }
+.current { text-align: center; margin-bottom: 14px; }
+.current-kicker { font-size: 12px; letter-spacing: .16em; color: #9db8ac; text-transform: uppercase; }
+.current-word {
+  font-size: 74px; font-weight: 800; letter-spacing: .12em; line-height: 1.05;
+  color: #f2b544; text-shadow: 0 4px 0 rgba(0,0,0,.35);
+}
+.current-gloss { font-size: 17px; color: #4fd1a5; font-style: italic; }
+.current-family { font-size: 13.5px; color: #9db8ac; margin-top: 3px; }
+.input-row { display: flex; gap: 10px; width: 1000px; max-width: 96%; margin-bottom: 12px; }
+#guess-input {
+  flex: 1; font: inherit; font-size: 19px; letter-spacing: .06em; text-transform: uppercase;
+  background: #0a1210; color: #f4efe2; border: 2px solid #3a6b5c; border-radius: 10px;
+  padding: 11px 16px; outline: none;
+}
+#guess-input:focus { border-color: #f2b544; }
+#guess-input::placeholder { text-transform: none; letter-spacing: 0; color: #6d8a7e; font-size: 16px; }
+.chips-label { font-size: 12.5px; letter-spacing: .12em; color: #9db8ac; text-transform: uppercase; margin-bottom: 7px; }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; min-height: 62px; margin-bottom: 8px; }
+.chip {
+  font: inherit; cursor: pointer; text-align: left;
+  background: #1e3d36; border: 1px solid #3a6b5c; border-radius: 10px; padding: 9px 16px; color: #f4efe2;
+}
+.chip:hover { border-color: #f2b544; background: #27493f; }
+.chip-word { display: block; font-size: 18px; font-weight: 800; letter-spacing: .06em; }
+.chip-gloss { display: block; font-size: 12.5px; color: #9db8ac; font-style: italic; }
+.chips-empty { font-size: 14px; color: #ff7a6b; margin: 0; }
+.feedback { min-height: 26px; margin: 4px 0 0; font-size: 16px; color: #d8e4dc; text-align: center; max-width: 1000px; }
+.feedback-good { color: #4fd1a5; font-weight: 700; }
+.feedback-bad { color: #ff7a6b; }
+.feedback-swap { color: #f2b544; }
+
+/* ---------- game over ---------- */
+.over-title { font-size: 56px; letter-spacing: .14em; color: #ff7a6b; margin: 0; }
+.over-reason { font-size: 16px; color: #9db8ac; margin: 4px 0 10px; }
+.final-score { display: flex; flex-direction: column; align-items: center; margin-bottom: 14px; }
+.final-score span:first-child { font-size: 84px; font-weight: 800; line-height: 1; color: #f2b544; }
+.final-label { font-size: 13px; letter-spacing: .14em; color: #9db8ac; text-transform: uppercase; margin-top: 4px; }
+.final-stats { display: flex; gap: 14px; margin-bottom: 16px; }
+.stat {
+  background: #17302b; border: 1px solid #2a4a42; border-radius: 10px;
+  padding: 10px 26px; text-align: center; min-width: 150px;
+}
+.stat b { display: block; font-size: 30px; color: #f4efe2; }
+.stat span { font-size: 12.5px; color: #9db8ac; }
+.over-chain-label { font-size: 12.5px; letter-spacing: .14em; color: #9db8ac; text-transform: uppercase; margin-bottom: 6px; }
+.over-chain { max-width: 1000px; margin-bottom: 18px; }
+.over-buttons { display: flex; gap: 12px; align-items: center; }
+
+.foot { text-align: center; font-size: 12px; color: #6d8a7e; padding-top: 8px; z-index: 1; }
